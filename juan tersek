@@ -1,0 +1,84 @@
+import flet as ft
+import random
+
+palabras = [
+    "delfin",
+    "perro",
+    "leon",
+    "iguana",
+    "gato",
+    "tigre",
+    "elefante",
+    "jirafa",
+    "cebra",
+    "conejo",
+    "caballo",
+    "lobo",
+    "oso",
+    "panda",
+    "mono"
+]
+
+random.shuffle(palabras)
+
+
+def main(page: ft.Page):
+
+    page.title = "Juego de escribir animales"
+
+    indice = 0
+    correctas = 0
+    errores = 0
+
+    palabra_texto = ft.Text(value=palabras[indice], size=30)
+
+    estado_texto = ft.Text(value="Escribe el animal")
+
+    precision_texto = ft.Text(value="Precisión: 0%")
+
+    progreso_texto = ft.Text(value="0 / " + str(len(palabras)))
+
+    entrada = ft.TextField(label="Escribe aquí")
+
+    def revisar_palabra(e):
+        nonlocal indice, correctas, errores
+
+        escrita = entrada.value
+
+        if escrita == palabras[indice]:
+            estado_texto.value = "Correcto"
+            estado_texto.color = "green"
+            correctas += 1
+        else:
+            estado_texto.value = "Incorrecto"
+            estado_texto.color = "red"
+            errores += 1
+
+        indice += 1
+
+        if indice < len(palabras):
+
+            palabra_texto.value = palabras[indice]
+            progreso_texto.value = str(indice) + " / " + str(len(palabras))
+            entrada.value = ""
+
+        else:
+
+            precision = (correctas / len(palabras)) * 100
+            precision_texto.value = "Precisión: " + str(round(precision, 2)) + "%"
+
+            palabra_texto.value = "Juego terminado"
+
+        page.update()
+
+    entrada.on_submit = revisar_palabra
+
+    page.add(
+        progreso_texto,
+        palabra_texto,
+        entrada,
+        estado_texto,
+        precision_texto
+    )
+
+ft.app(target=main)
